@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LLM Chat Demo</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 2rem; }
+#chat { border: 1px solid #ddd; padding: 1rem; height: 400px; overflow-y: auto; }
+.msg { margin: 0.5rem 0; }
+.user { color: blue; }
+.assistant { color: green; }
+</style>
+</head>
+<body>
+<h1>LLM Chat Demo</h1>
+<div id="chat"></div>
+<form id="form">
+<input id="input" autocomplete="off" style="width:70%" placeholder="Type a message" />
+<button>Send</button>
+</form>
+
+
+<script>
+const chat = document.getElementById('chat');
+const form = document.getElementById('form');
+const input = document.getElementById('input');
+
+
+function append(role, text) {
+const div = document.createElement('div');
+div.className = 'msg ' + role;
+div.innerText = role + ': ' + text;
+chat.appendChild(div);
+chat.scrollTop = chat.scrollHeight;
+}
+
+
+async function sendMessage(content) {
+append('user', content);
+const resp = await fetch('/api/chat', {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({ message: content })
+});
+const data = await resp.json();
+if (data.reply) append('assistant', data.reply);
+else append('assistant', '[error] ' + (data.error || 'no reply'));
+}
+
+
+form.addEventListener('submit', (e) => {
+e.preventDefault();
+const text = input.value.trim();
+if (!text) return;
+input.value = '';
+sendMessage(text);
+});
+</script>
+</body>
+</html>
